@@ -134,9 +134,26 @@ Contrairement à SLAAC, DHCPv6 nécessite un **serveur DHCPv6** dédié. Deux mo
 | **Stateless DHCPv6** | Le device génère son adresse via SLAAC, mais récupère des infos complémentaires (DNS, domaine) via DHCPv6 |
 | **Stateful DHCPv6** | Le serveur DHCPv6 attribue directement l'adresse complète, comme en DHCP IPv4 classique |
 
+### Les flags M et O du Router Advertisement
+
+Le RA contient deux indicateurs qui disent au device comment se configurer :
+
+| Flag | Nom complet | Rôle |
+|---|---|---|
+| **M-flag** | Managed Address Configuration | Indique si le device doit utiliser DHCPv6 **stateful** pour obtenir son adresse complète |
+| **O-flag** | Other Configuration | Indique si le device doit utiliser DHCPv6 **stateless** pour des infos complémentaires (DNS...), tout en gardant SLAAC pour l'adresse |
+
+| M-flag | O-flag | Comportement résultant |
+|---|---|---|
+| 0 | 0 | SLAAC pur, aucune interaction DHCPv6 |
+| 0 | 1 | SLAAC pour l'adresse + DHCPv6 stateless pour les infos complémentaires |
+| 1 | (peu importe) | DHCPv6 stateful : adresse complète attribuée par le serveur |
+
+> Quand M=1, le O-flag n'a plus d'importance : le mode stateful fournit déjà toute l'information nécessaire en une seule fois.
+
 ---
 
-## 5. NDP (Neighbor Discovery Protocol)
+## 6. NDP (Neighbor Discovery Protocol)
 
 NDP remplace plusieurs fonctions assurées par ARP et d'autres protocoles en IPv4, en s'appuyant sur des messages ICMPv6.
 
@@ -150,9 +167,10 @@ NDP remplace plusieurs fonctions assurées par ARP et d'autres protocoles en IPv
 
 > **DAD (Duplicate Address Detection)** : avant d'utiliser une adresse IPv6, un device envoie un NS pour vérifier qu'aucun autre device sur le lien n'utilise déjà cette même adresse, évitant les conflits.
 
+![1784538486530](image/cours/1784538486530.png)
 ---
 
-## 6. Comparaison rapide IPv4 vs IPv6
+## 7. Comparaison rapide IPv4 vs IPv6
 
 | Caractéristique | IPv4 | IPv6 |
 |---|---|---|
@@ -177,4 +195,5 @@ NDP remplace plusieurs fonctions assurées par ARP et d'autres protocoles en IPv
 - EUI-64 : génère l'ID d'interface à partir de la MAC (insertion FFFE + inversion du bit U/L)
 - SLAAC : configuration automatique sans DHCP, via les Router Advertisements
 - DHCPv6 : stateless (infos complémentaires) vs stateful (attribution complète)
+- Flags du RA : M-flag=1 → DHCPv6 stateful (adresse complète) ; O-flag=1 seul → SLAAC + DHCPv6 stateless (infos complémentaires)
 - NDP remplace ARP : RS/RA pour découvrir le routeur, NS/NA pour résoudre les adresses MAC (et DAD pour éviter les doublons)
